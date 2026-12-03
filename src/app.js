@@ -3,6 +3,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const { CORS_ORIGINS } = require('./config/env');
+const { getDatabaseMode } = require('./db');
 const { sanitizeNoSqlInput, requireCsrf } = require('./middleware/security');
 const { apiLimiter } = require('./middleware/rateLimit');
 
@@ -54,7 +55,12 @@ function createApp() {
   app.use('/api', requireCsrf);
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'picnic-backend', timestamp: new Date().toISOString() });
+    res.json({
+      status: 'ok',
+      service: 'picnic-backend',
+      database: getDatabaseMode(),
+      timestamp: new Date().toISOString(),
+    });
   });
 
   app.use('/api/auth', authRoutes);

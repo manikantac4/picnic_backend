@@ -52,6 +52,8 @@ module.exports = {
   ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL || '15m',
   REFRESH_TOKEN_TTL_DAYS: Number(process.env.REFRESH_TOKEN_TTL_DAYS || 7),
   DATA_DIR,
+  MONGO_URI: process.env.MONGO_URI || process.env.MONGODB_URI || '',
+  MONGO_DB_NAME: process.env.MONGO_DB_NAME || 'picnic',
   COOKIE_SECURE: process.env.NODE_ENV === 'production' || process.env.COOKIE_SAMESITE === 'none',
   COOKIE_SAMESITE: process.env.COOKIE_SAMESITE || 'strict',
 };
