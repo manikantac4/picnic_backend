@@ -100,7 +100,7 @@ test('Picnic Backend Security, 60 Members, Cash/Card & Expenses Integration', as
   assert.ok(cookieJar.access_token);
   assert.ok(cookieJar.refresh_token);
 
-  // 6. Seeded 60 members with 500 each = 30000 expected
+  // 6. Seeded 60 members (50 @ 500 + 10 @ 350 = 28500 expected)
   const membersRes = await fetch(`${baseUrl}/members`, {
     headers: { Cookie: buildCookieHeader(cookieJar) },
   });
@@ -109,13 +109,16 @@ test('Picnic Backend Security, 60 Members, Cash/Card & Expenses Integration', as
   assert.equal(membersData.members.length, 60);
   assert.equal(membersData.studentsCatalog.length, 60);
   assert.equal(membersData.members[0].rollNumber, '238W1A1266');
+  assert.equal(membersData.members[0].amountDue, 500);
   assert.equal(membersData.members[0].name, 'AKULA LAKSHMI VENKATA SAHITH');
+  assert.equal(membersData.members[1].rollNumber, '238W1A1267');
+  assert.equal(membersData.members[1].amountDue, 350);
   assert.equal(membersData.members[59].rollNumber, 'LE 9');
-  assert.equal(membersData.memberSummary.totalExpected, 30000);
+  assert.equal(membersData.memberSummary.totalExpected, 28500);
   assert.equal(membersData.memberSummary.totalReceived, 0);
-  assert.equal(membersData.memberSummary.pendingAmount, 30000);
+  assert.equal(membersData.memberSummary.pendingAmount, 28500);
 
-  // 7. Mark Member 1 paid via cash, Member 2 paid via card
+  // 7. Mark Member 1 (500) paid via cash, Member 2 (350) paid via card
   const m1 = membersData.members[0];
   const m2 = membersData.members[1];
 
@@ -141,11 +144,11 @@ test('Picnic Backend Security, 60 Members, Cash/Card & Expenses Integration', as
   });
   assert.equal(p2.status, 200);
   const p2Body = await p2.json();
-  assert.equal(p2Body.memberSummary.totalReceived, 1000);
+  assert.equal(p2Body.memberSummary.totalReceived, 850);
   assert.equal(p2Body.memberSummary.cashReceived, 500);
-  assert.equal(p2Body.memberSummary.cardReceived, 500);
+  assert.equal(p2Body.memberSummary.cardReceived, 350);
   assert.equal(p2Body.memberSummary.paidCount, 2);
-  assert.equal(p2Body.memberSummary.pendingAmount, 29000);
+  assert.equal(p2Body.memberSummary.pendingAmount, 27650);
 
   // 8. Add expenses in Food, Transport, Things and check Amount Left updates
   const exp1 = await fetch(`${baseUrl}/expenses`, {
@@ -187,9 +190,9 @@ test('Picnic Backend Security, 60 Members, Cash/Card & Expenses Integration', as
   assert.equal(exp2.status, 201);
   const exp2Body = await exp2.json();
   assert.equal(exp2Body.expenseSummary.totalSpent, 500);
-  assert.equal(exp2Body.expenseSummary.amountLeft, 500);
+  assert.equal(exp2Body.expenseSummary.amountLeft, 350);
   assert.equal(exp2Body.expenseSummary.cashLeft, 200);
-  assert.equal(exp2Body.expenseSummary.cardLeft, 300);
+  assert.equal(exp2Body.expenseSummary.cardLeft, 150);
 
   // 9. Refresh token rotation
   const refreshRes = await fetch(`${baseUrl}/auth/refresh`, {

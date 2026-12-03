@@ -1,11 +1,11 @@
 const { db } = require('./index');
 const { hashPassword } = require('../utils/crypto');
-const { STUDENTS } = require('./students');
+const { STUDENTS, SPECIAL_350_ROLLS } = require('./students');
 
 async function seedDatabase() {
-  const existingSettings = await db.settings.findOneAsync({ _id: 'picnic_config' });
-  if (!existingSettings) {
-    await db.settings.insertAsync({
+  let currentSettings = await db.settings.findOneAsync({ _id: 'picnic_config' });
+  if (!currentSettings) {
+    currentSettings = await db.settings.insertAsync({
       _id: 'picnic_config',
       eventName: 'Grand Picnic Party',
       eventDate: '2026-12-20',
@@ -14,10 +14,11 @@ async function seedDatabase() {
       currencySymbol: '₹',
       targetMembers: 60,
       categoryBudgets: {
-        food: 15000,
-        transport: 9000,
+        food: 14000,
+        transport: 8500,
         things: 6000,
       },
+      special350FeeApplied: true,
       updatedAt: new Date().toISOString(),
     });
   }
@@ -47,7 +48,7 @@ async function seedDatabase() {
       name: student.name,
       phone: '',
       group: student.rollNumber.startsWith('LE') ? 'Lateral Entry' : 'Regular',
-      amountDue: 500,
+      amountDue: student.amountDue,
       paid: false,
       paymentMethod: null,
       amountPaid: 0,
@@ -57,6 +58,21 @@ async function seedDatabase() {
       updatedAt: now,
     }));
     await db.members.insertAsync(initialMembers);
+  } else if (!currentSettings.special350FeeApplied) {
+    const now = new Date().toISOString();
+    const specialRolls = Array.from(SPECIAL_350_ROLLS);
+    const existingSpecials = await db.members.findAsync({ rollNumber: { $in: specialRolls } });
+    for (const m of existingSpecials) {
+      const updateFields = { amountDue: 350, updatedAt: now };
+      if (m.paid && Number(m.amountPaid) === 500) {
+        updateFields.amountPaid = 350;
+      }
+      await db.members.updateAsync({ _id: m._id }, { $set: updateFields });
+    }
+    await db.settings.updateAsync(
+      { _id: 'picnic_config' },
+      { $set: { special350FeeApplied: true, updatedAt: now } }
+    );
   }
 
   const expenseCount = await db.expenses.countAsync({});

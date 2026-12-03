@@ -1,4 +1,17 @@
-const STUDENTS = [
+const SPECIAL_350_ROLLS = new Set([
+  '238W1A1272',
+  '238W1A1267',
+  '238W1A12A0',
+  '238W1A12B4',
+  '238W1A1288',
+  '238W1A12A6',
+  '238W1A12C0',
+  '238W1A1286',
+  '238W1A1285',
+  '238W1A12C3',
+]);
+
+const BASE_STUDENTS = [
   { memberNumber: 1, rollNumber: '238W1A1266', name: 'AKULA LAKSHMI VENKATA SAHITH' },
   { memberNumber: 2, rollNumber: '238W1A1267', name: 'ALLU MANOJ KUMAR' },
   { memberNumber: 3, rollNumber: '238W1A1269', name: 'BANDI BHARATH' },
@@ -61,4 +74,9 @@ const STUDENTS = [
   { memberNumber: 60, rollNumber: 'LE 9', name: 'BHANU PRASAD' },
 ];
 
-module.exports = { STUDENTS };
+const STUDENTS = BASE_STUDENTS.map((s) => ({
+  ...s,
+  amountDue: SPECIAL_350_ROLLS.has(s.rollNumber) ? 350 : 500,
+}));
+
+module.exports = { STUDENTS, SPECIAL_350_ROLLS };
